@@ -5,7 +5,8 @@
       "entityType": "Workflow",
       "observations": [
         "Bootstrapped Doxa landing-gates infra (kg-guard CI, claude-code-review workflow, kg-save/review/test PreToolUse hooks, attest-review + knowledge-graph-merkle CommonJS scripts) ported from openclaw, adapted for this repo's ESM package.json (.cjs script names) and TS/discord.js/supabase stack.",
-        "Second observation to confirm append path still works after saveGraph refactor."
+        "Second observation to confirm append path still works after saveGraph refactor.",
+        "2026-12-06: .github/workflows/claude-code-review.yml deleted (0 successful runs; workflow_dispatch-only, and track_progress is rejected on that event). There is no CI review bot: the local review at the push-review-gate tier is the review, and REVIEW.md (read from the base) carries the repo's failure modes that the deleted prompt held."
       ]
     },
     {
