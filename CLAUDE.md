@@ -55,7 +55,7 @@ Self-review never counts.
   blocks a push, PR or merge with no KG change, and a merge while KG Guard is red or pending.
   `review-gate.sh` blocks a merge with no attestation. `test-gate.sh` blocks a code change with
   no test change (waiver: `scripts/attest-review.sh "waived-tests: <reason>"`).
-- GitHub requires a PR and `gitleaks` only. `claude-code-review.yml` runs only on manual dispatch.
+- GitHub requires a PR and `gitleaks` only.
 - An attestation is merge authority: the fleet auto-lander (doxa-openclaw `scripts/land-prs.mjs`)
   merges an attested, green PR.
 - The gate hooks, `scripts/attest-review.sh` and `.github/workflows/kg-guard.yml` are rendered
