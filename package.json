@@ -25,10 +25,10 @@
   "dependencies": {
     "@thedoxaway/mcp-client": "file:./thedoxaway-mcp-client-0.2.0.tgz",
     "discord.js": "^14.28.1",
-    "postgres": "^4.2.0"
+    "postgres": "^4.3.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2"
   }
 }
