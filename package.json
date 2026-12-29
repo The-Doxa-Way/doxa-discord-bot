@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@thedoxaway/mcp-client": "file:./thedoxaway-mcp-client-0.2.0.tgz",
-    "discord.js": "^14.28.1",
+    "discord.js": "^14.29.0",
     "postgres": "^4.3.0"
   },
   "devDependencies": {
