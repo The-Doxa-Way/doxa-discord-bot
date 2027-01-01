@@ -1,4 +1,5 @@
-# gitleaks config for doxa-discord-bot (.github/workflows/secret-scan.yml). gitleaks' default rules, minus
+# gitleaks config for doxa-discord-bot (.github/workflows/secret-scan.yml). gitleaks' default rules,
+# plus the two fleet rules at the end (supabase-secret-key, telegram-bot-token-bare), minus
 # generated files and dependency trees. Findings already in history are classified one by one in
 # .gitleaksignore; nothing is allowlisted by value or by test-file path, so a new secret anywhere
 # still fails the scan.
@@ -11,3 +12,22 @@ description = "Generated files and dependency trees, never hand-written"
 paths = [
   '''(^|/)package-lock\.json$''',
 ]
+
+# Security audit 2027-01-01: gitleaks' default rules have no Supabase sb_secret_ rule, and their
+# Telegram rule needs the word "telegram" near the token, so a live sb_secret_ key and bare
+# botToken values elsewhere in the fleet went unflagged. Fleet rules: this block is byte-identical
+# to EXTRA_RULES_TOML in doxa-cns scripts/check-secret-leaks.mjs (the daily backstop) and stays the
+# last thing in this file (so no later table binds to it); scripts/secret-scan/fleet-rules.test.mjs
+# pins it by sha256 and proves each rule fires. No leading \b on either regex: it missed the Bot
+# API URL form (bot<id>:AA...) and keys after an escape letter.
+[[rules]]
+id = "supabase-secret-key"
+description = "Supabase secret API key (sb_secret_); bypasses RLS"
+regex = '''sb_secret_[A-Za-z0-9_-]{20,}'''
+keywords = ["sb_secret_"]
+
+[[rules]]
+id = "telegram-bot-token-bare"
+description = "Telegram bot token (bot id:AA...), with or without a telegram label"
+regex = '''[0-9]{5,16}:AA[A-Za-z0-9_-]{30,}'''
+keywords = [":aa"]
