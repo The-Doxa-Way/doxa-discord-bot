@@ -176,6 +176,19 @@ test('end to end: the fleet-only scan flags keys wherever the normal scan is mut
     }
     assert.ok(by('git', 'notes/keys.md', 'supabase-secret-key'), 'git: a -diff file, added and then removed');
     assert.ok(by('dir', 'nul.bin', 'supabase-secret-key'), 'dir: a file with a NUL byte');
+    // With no range the git pass reads every ref (the weekly run): a key on a branch HEAD does not
+    // contain, and the -diff key added then removed, are both found.
+    const git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { stdio: 'pipe', env: isolated() });
+    const head = String(git('rev-parse', '--abbrev-ref', 'HEAD')).trim();
+    git('checkout', '-q', '-b', 'side');
+    writeFileSync(join(repo, 'side.md'), `${botToken()}\n`);
+    git('add', 'side.md');
+    git('commit', '-q', '--no-verify', '-m', 'side');
+    git('checkout', '-q', head);
+    const all = scanFleetOnly(repo);
+    const inAll = (file, rule) => all.some((f) => f.pass === 'git' && f.file.endsWith(file) && f.rule === rule);
+    assert.ok(inAll('side.md', 'telegram-bot-token-bare'), 'git, all refs: a key on a branch HEAD does not contain');
+    assert.ok(inAll('notes/keys.md', 'supabase-secret-key'), 'git, all refs: the -diff key added then removed');
     // The CLI the workflow runs: exit 1 on a finding, and never a value in its output.
     const cli = spawnSync(process.execPath, [CLI, 'scan', repo, `${base}..HEAD`], { encoding: 'utf8', env: cleanEnv() });
     assert.equal(cli.status, 1, cli.stderr);
