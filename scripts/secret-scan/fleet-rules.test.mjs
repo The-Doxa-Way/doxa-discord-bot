@@ -55,7 +55,7 @@ test('fleetBlock needs the rule header at a line start: a commented-out header i
   assert.equal(pinnedBlock(`[extend]\nuseDefault = true\n\n${block}\n\n# a note\n`), block, 'trailing comments are fine');
 });
 
-test('the config command works through a symlinked path, and refuses a block that differs', () => {
+test('the config command works through a symlinked path; an unknown command exits 1', () => {
   const dir = mkdtempSync(join(tmpdir(), 'fleet-cli-'));
   try {
     const link = join(dir, 'link.mjs');
@@ -69,6 +69,11 @@ test('the config command works through a symlinked path, and refuses a block tha
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('scanFleetOnly refuses a block that differs from the pin, and a gitleaks that fails', () => {
+  assert.throws(() => scanFleetOnly(ROOT, { toml: `${TOML}\n[rules.allowlist]\npaths = ['''^x/''']\n` }), /differs from the pin/);
+  assert.throws(() => scanFleetOnly(ROOT, { bin: 'false' }), /gitleaks git failed/);
 });
 
 // Runs without gitleaks: the two regexes are plain RE2 that JS reads the same way.
@@ -156,6 +161,7 @@ test('end to end: the fleet-only scan flags keys wherever the normal scan is mut
       'src/__tests__/bot.test.ts': `const T = '${botToken()}';\n`,
       'allowed.md': `token ${botToken()} # gitleaks:allow\n`,
       'notes/keys.md': `${sbKey()}\n`,
+      'nul.bin': `x\u0000y\n${sbKey()}\n`,
     },
     { 'notes/keys.md': null },
   ]);
@@ -169,10 +175,18 @@ test('end to end: the fleet-only scan flags keys wherever the normal scan is mut
       assert.ok(by(pass, 'allowed.md', 'telegram-bot-token-bare'), `${pass}: a gitleaks:allow line`);
     }
     assert.ok(by('git', 'notes/keys.md', 'supabase-secret-key'), 'git: a -diff file, added and then removed');
+    assert.ok(by('dir', 'nul.bin', 'supabase-secret-key'), 'dir: a file with a NUL byte');
+    // The CLI the workflow runs: exit 1 on a finding, and never a value in its output.
+    const cli = spawnSync(process.execPath, [CLI, 'scan', repo, `${base}..HEAD`], { encoding: 'utf8', env: cleanEnv() });
+    assert.equal(cli.status, 1, cli.stderr);
+    assert.match(cli.stdout, /supabase-secret-key .*package-lock\.json/);
+    assert.ok(!/sb_secret_[A-Za-z0-9_-]{20,}|[0-9]{5,16}:AA[A-Za-z0-9_-]{30,}/.test(cli.stdout + cli.stderr), 'no value in the output');
     assert.ok(!found.some((f) => f.file.endsWith('.gitleaks.toml')), 'the config itself is no finding');
-    const clean = makeRepo([{ 'a.md': `${REDACTED}\n` }]);
+    const clean = makeRepo([{ 'a.md': `${REDACTED}\n`, '.gitleaks.toml': `[extend]\nuseDefault = true\n\n${block}\n` }]);
     try {
-      assert.deepEqual(scanFleetOnly(clean.repo, { range: `${clean.base}..HEAD`, toml: TOML }), []);
+      assert.deepEqual(scanFleetOnly(clean.repo, { range: `${clean.base}..HEAD` }), []);
+      const ok = spawnSync(process.execPath, [CLI, 'scan', clean.repo], { encoding: 'utf8', env: cleanEnv() });
+      assert.equal(ok.status, 0, ok.stdout + ok.stderr);
     } finally {
       rmSync(clean.root, { recursive: true, force: true });
     }
