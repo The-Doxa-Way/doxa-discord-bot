@@ -38,6 +38,10 @@
 
 - DoxaIsNotAPerson — Garth 2026-09-02, on the Discord mention prompt 'Tell me what you are facing and I will encourage you': 'I ha…
 
+## SecurityReport (1)
+
+- DoxaDiscordBotSecretFileIgnore — Since 2027-01-02 (security audit 2027-01-01) the root .gitignore also ignores key files (*.pem, *.p8, *.p12).…
+
 ## System (1)
 
 - FleetGateReviewModes — 2026-11-16: gates re-rendered from doxa-cns #3050 (two max modes). Max diffs: ONE opus-reviewer pass (prompt …

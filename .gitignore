@@ -4,5 +4,9 @@ dist/
 .env
 .env.*
 !.env.example
+# Key files (security audit 2027-01-01)
+*.pem
+*.p8
+*.p12
 *.tsbuildinfo
 .DS_Store

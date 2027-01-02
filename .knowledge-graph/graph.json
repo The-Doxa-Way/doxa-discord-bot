@@ -111,6 +111,13 @@
       "observations": [
         "2026-11-16: gates re-rendered from doxa-cns #3050 (two max modes). Max diffs: ONE opus-reviewer pass (prompt review-mode max <worktree>); max-fanout (money/auth/SQL/user data/safety/outbound/gate machinery): /code-review max fan-out. attest-review.sh fails closed to max-fanout when it cannot read the tier; the attest test fixture moved to max-fanout; CLAUDE.md names both modes."
       ]
+    },
+    {
+      "name": "DoxaDiscordBotSecretFileIgnore",
+      "entityType": "SecurityReport",
+      "observations": [
+        "Since 2027-01-02 (security audit 2027-01-01) the root .gitignore also ignores key files (*.pem, *.p8, *.p12). Env files were already covered by the existing env rules; this change added no env rule. The repo is public, so this guards against committing a local signing key or certificate."
+      ]
     }
   ],
   "relations": []
