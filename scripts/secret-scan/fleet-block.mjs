@@ -11,14 +11,15 @@
 //   - over the .git folder for a commit range (or all history), so a key added and removed in the
 //     same PR, or in a file a .gitattributes `-diff` line hides from a work-tree scan, is seen;
 //   - over the checkout (`gitleaks dir`), for the final tree.
-// Files with a NUL byte stay invisible to the git pass; the dir pass still reads the final tree.
+// Files with a NUL byte stay invisible to the git pass (the dir pass still reads them in the final
+// tree); files gitleaks takes for an archive or a database (SQLite, zip, PDF) are read by neither.
 //
 //   node scripts/secret-scan/fleet-block.mjs scan <repo> [<range>]   exit 1 on any finding
 //   node scripts/secret-scan/fleet-block.mjs config <out.toml>       the two rules alone
 // Both exit 1 when the block is missing from the end of .gitleaks.toml or differs from the pin.
-// Old made-up values in history are pinned by fingerprint in the repo's .gitleaksignore (git pass);
-// a value in the tree must be removed or split ('sb_' + 'secret_...'). Write placeholders as
-// `sb_secret_...` or `<bot id>:<token>`, which match neither rule.
+// In a repo that keeps a .gitleaksignore, old made-up values in history are pinned there by commit
+// fingerprint (git pass); a value in the tree must be removed or split ('sb_' + 'secret_...').
+// Write placeholders as `sb_secret_...` or `<bot id>:<token>`, which match neither rule.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
